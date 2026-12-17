@@ -1,59 +1,74 @@
-# GardenPlanner
+# 🌱 PlanFields — планувальник городу
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.2.
+Інтерактивний планувальник городу на Angular. Ділянки малюються за типами культур, їхні розміри можна
+змінювати до моменту фіксації на сезон, а сусідні зафіксовані ділянки обмежують рух і розтягування.
+Сад і історія сезонів зберігаються автоматично.
 
-## Development server
+## Можливості
 
-To start a local development server, run:
+- **Ділянки за культурами.** Каталог із 20 культур (родина, колір, густота посадки); можна додавати свої.
+  Оберіть культуру й протягніть мишею по саду — або натисніть «＋», щоб додати у вільне місце.
+- **Динамічний розмір до фіксації.** Чернетку можна рухати й тягнути за 8 ручок, а також задавати
+  X/Y/ширину/довжину числами. Ділянку зупиняють межі саду та сусіди — з урахуванням стежки між ділянками.
+  «Розтягнути до сусідів» заповнює весь вільний простір навколо.
+- **Фіксація на сезон.** Зафіксована ділянка нерухома й стає перешкодою для інших. Фіксувати можна
+  по одній або всі разом; фіксацію можна зняти.
+- **Пам'ять.**
+  - Стан автоматично зберігається в `localStorage`; Ctrl+Z скасовує останні дії.
+  - Кілька сезонів: «Новий сезон» копіює ділянки минулого як чернетки; минулий сезон видно під поточним.
+  - Сівозміна: для кожної ділянки видно, що росло на цьому місці раніше; ⚠️ з'являється, якщо та сама
+    родина росла тут за останні N сезонів, і пропонуються підходящі культури.
+- **Великі городи.** Масштаб колесом миші, переміщення перетягуванням фону або середньою кнопкою,
+  кнопки ＋ / － / «Вписати»; сітка й лінійка адаптуються до масштабу.
+- **Підрахунки.** Площа ділянки, орієнтовна кількість рослин, зведення по культурах за сезон.
+- **Налаштування.** Розмір саду, стежка між ділянками, крок сітки, глибина сівозміни,
+  чи можуть чернетки накладатися одна на одну.
+- **Експорт / імпорт** у JSON.
 
-```bash
-ng serve
-```
+## Керування
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Дія | Як |
+|---|---|
+| Намалювати ділянку | клік по культурі ліворуч → протягнути по саду |
+| Вибрати / рухати | клік / перетягування чернетки |
+| Змінити розмір | ручки на сторонах і кутах вибраної чернетки |
+| Масштаб | колесо миші |
+| Перемістити вигляд | перетягнути порожній фон або середня кнопка миші |
+| Зсув вибраної ділянки | стрілки (на крок сітки) |
+| Видалити чернетку | Delete |
+| Зняти вибір / режим малювання | Esc |
+| Скасувати | Ctrl+Z |
 
-## Code scaffolding
+## Запуск
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Потрібен Node.js (проєкт створено на Angular 21).
 
 ```bash
-ng e2e
+npm install
+npm start          # http://localhost:4200
+npm run build      # збірка у dist/garden-planner
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Структура
 
-## Additional Resources
+```
+src/app/
+  core/
+    models.ts        типи: культура, ділянка, сезон, стан саду
+    crops.ts         каталог культур і родин
+    geometry.ts      чиста геометрія: зіткнення, обмеження руху/розтягування, пошук вільного місця
+    garden.store.ts  стан (signals), збереження, undo, сезони, сівозміна
+  board.ts           SVG-полотно: малювання, перетягування, зум, ручки
+  inspector.ts       панель вибраної ділянки та зведення сезону
+  sidebar.ts         каталог культур і налаштування саду
+  app.ts             шапка: сезони, фіксація, експорт/імпорт
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Усі розміри в моделі — у метрах. Логіка «з урахуванням сусідів» живе в `geometry.ts`: при русі та
+розтягуванні сторона зупиняється на відстані `gap` від найближчої перешкоди (зафіксованої ділянки, а за
+увімкненої опції — і чернетки), тому ділянка «ковзає» вздовж сусідів, а не стрибає.
+
+## Дані
+
+Сад зберігається в `localStorage` браузера під ключем `planfields.garden.v1`. Для резервної копії або
+перенесення на інший комп'ютер користуйтеся «Експорт» / «Імпорт».
